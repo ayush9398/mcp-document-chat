@@ -62,7 +62,6 @@ class MCPClient:
         return result.messages
 
     async def read_resource(self, uri: str) -> Any:
-        # TODO: Read a resource, parse the contents and return it
         result = await self.session().read_resource(AnyUrl(uri))
         resource = result.contents[0]
 

@@ -19,7 +19,11 @@ class Chat:
     ) -> str:
         final_text_response = ""
 
+        before = len(self.messages)
         await self._process_query(query)
+        if len(self.messages) == before:
+            # Nothing to send (e.g. a command that only printed usage)
+            return final_text_response
 
         while True:
             response = self.claude_service.chat(

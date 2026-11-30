@@ -38,7 +38,10 @@ def edit_doc(
     if doc_id not in docs:
         raise ValueError(f"Doc with id {doc_id} not found")
 
+    if old_str not in docs[doc_id]:
+        raise ValueError(f"Text to replace not found in {doc_id}")
     docs[doc_id] = docs[doc_id].replace(old_str, new_str)
+    return docs[doc_id]
 
 @mcp.resource(
     "docs://documents",
@@ -56,8 +59,6 @@ def fetch_doc(doc_id: str) -> str:
         raise ValueError(f"Requested document with doc id {doc_id} not found")
     return docs[doc_id]
 
-# TODO: Write a prompt to rewrite a doc in markdown format
-
 @mcp.prompt(
     name="format",
     description="Rewrites document into markdown format"
@@ -70,7 +71,20 @@ def format(doc_id:str = Field(description="Id of document to format")) -> list[b
     </document>
     """
     return [base.UserMessage(prompt)]
-# TODO: Write a prompt to summarize a doc
+
+
+@mcp.prompt(
+    name="summarize",
+    description="Summarizes a document in a few bullet points"
+)
+def summarize(doc_id: str = Field(description="Id of document to summarize")) -> list[base.Message]:
+    prompt = f"""Read the document with the id below using the read_doc_tool tool, then summarize it
+    in at most five short bullet points. Use only what the document says.
+    <document>
+    {doc_id}
+    </document>
+    """
+    return [base.UserMessage(prompt)]
 
 
 if __name__ == "__main__":
